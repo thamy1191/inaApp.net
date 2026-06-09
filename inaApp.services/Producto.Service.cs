@@ -4,42 +4,43 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using inaApp.Common.Interface;
+using inaApp.Entities;
 
 namespace inaApp.Services
 {
-    public class ProductoService : IProductoService
+    public class ProductoService : IGenericService <Producto>
     {
-        private readonly IProductoRepository _productoRepo;
+        private readonly IGenericRepository <Producto> _productoRepo;
 
-        public ProductoService(IProductoRepository productoRepo)
+        public ProductoService(IGenericRepository<Producto> productoRepo)
         {
             _productoRepo = productoRepo;
         }
-
-        public Task<Entities.Producto> ActualizarAsync(Entities.Producto producto)
+        public async Task<Producto> ActualizarAsync(Producto entity)
         {
-            throw new NotImplementedException();
+            return await _productoRepo.ActualizarAsync(entity);
         }
 
-        public Task<Entities.Producto> CrearAsync(Entities.Producto producto)
+        public async Task<Producto> CrearAsync(Producto entity)
         {
-            throw new NotImplementedException();
+            return await _productoRepo.CrearAsync(entity);
         }
 
-        public Task<bool> EliminarAsync(int id)
+        public async  Task<bool> EliminarAsync(int id)
         {
-            throw new NotImplementedException();
+            return await _productoRepo.EliminarAsync(id);
         }
 
-        public Task<Entities.Producto> ObtenerPorIdAsync(int id)
+        public async Task<Producto> ObtenerPorIdAsync(int id)
         {
-            throw new NotImplementedException();
+            return await _productoRepo.ObtenerPorIdAsync(id);
         }
 
-        public async Task<List<Entities.Producto>> ObtenerTodosAsync()
+        public async Task<List<Producto>> ObtenerTodosAsync()
         {
-            return await _productoRepo.ObtenerTodosAsync();
-
+           return await _productoRepo.ObtenerTodosAsync();
+         
         }
     }
-}
+    }
+

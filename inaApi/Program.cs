@@ -1,17 +1,14 @@
 using inaApp.Common.Interface;
 using inaApp.Services;
 using inaApp.Repository;
+using inaApp.Api.Extencions;
 
 
 var builder = WebApplication.CreateBuilder(args);
 
-//producto
-builder.Services.AddScoped<IProductoService, ProductoService>();
-builder.Services.AddScoped<IProductoRepository, ProductoRepository>();
+//inyecciones 
 
-//clente
-builder.Services.AddScoped<IClienteService, ClienteService>();
-builder.Services.AddScoped<IClienteRepository, ClienteRepository>();
+builder.Services.AddAplicationServices(builder.Configuration);
 
 
 // Add services to the container.

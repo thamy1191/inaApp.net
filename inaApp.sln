@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-VisualStudioVersion = 17.14.37314.3 d17.14
+VisualStudioVersion = 17.14.37314.3
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "inaApp.Api", "inaApi\inaApp.Api.csproj", "{870567A2-2F42-4975-A5D4-BD599AB91F80}"
 EndProject
@@ -12,6 +12,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "inaApp.Entities", "inaApp.Entities\inaApp.Entities.csproj", "{1C602B57-D304-42B4-B1D5-6AA1BA0D3A30}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "inaApp.Common", "inaApp.Common\inaApp.Common.csproj", "{196E16EC-1E0B-4973-ACE8-DE589F0F93E2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "inaApp.Data", "Data\inaApp.Data.csproj", "{D8FA6C3A-C274-40C3-BCDE-E7CCC55172EA}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -39,6 +41,10 @@ Global
 		{196E16EC-1E0B-4973-ACE8-DE589F0F93E2}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{196E16EC-1E0B-4973-ACE8-DE589F0F93E2}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{196E16EC-1E0B-4973-ACE8-DE589F0F93E2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D8FA6C3A-C274-40C3-BCDE-E7CCC55172EA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D8FA6C3A-C274-40C3-BCDE-E7CCC55172EA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D8FA6C3A-C274-40C3-BCDE-E7CCC55172EA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D8FA6C3A-C274-40C3-BCDE-E7CCC55172EA}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

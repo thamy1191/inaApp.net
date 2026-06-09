@@ -8,7 +8,7 @@ using inaApp.Entities;
 
 namespace inaApp.Repository
 {
-    public class ClienteRepository : IClienteRepository
+    public class ClienteRepository : IGenericRepository<Cliente>
     {
         public  Task<Cliente> ActualizarAsync(Cliente cliente)
         {

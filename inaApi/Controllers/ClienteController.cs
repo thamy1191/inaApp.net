@@ -1,29 +1,30 @@
 ﻿using inaApp.Common.Interface;
+using inaApp.Entities;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace inaApp.Api.Controllers
 {
     [ApiController]
-    [Route("api/cliente")]
+    [Route("api/[controller]")]
     public class ClienteController : Controller
     {
-        private readonly IClienteService _clienteService;
+        private readonly IGenericService<Cliente> _clienteService;
 
         // inyectar el servicio en el controlador
-        public ClienteController(IClienteService clienteServ)
+        public ClienteController(IGenericService<Cliente> clienteServ)
         {
             _clienteService = clienteServ;
         }
 
-        [HttpGet]
-        // GET: ClienteController
+        [HttpGet("getAll")]
+        // GET: Clienteontroller
         public ActionResult Index()
         {
             _clienteService.ObtenerTodosAsync();
             return Ok();
         }
-
+          [HttpGet("getById{id}")]
         // GET: ClienteController/Details/5
         public ActionResult Details(int id)
         {
