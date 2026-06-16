@@ -1,5 +1,7 @@
 ﻿using inaApp.Common.Interface;
 using inaApp.Data;
+using inaApp.DTOs.Cliente;
+using inaApp.DTOs.Producto;
 using inaApp.Entities;
 using inaApp.Repository;
 using inaApp.Services;
@@ -19,12 +21,13 @@ namespace inaApp.Api.Extencions
                 options.UseSqlServer(
                     configuration.GetConnectionString("DefaultConnection"));
             });
+            // profile automapper
 
+            services.AddAutoMapper(cfg => { }, typeof(MappingProfile));
 
             //inyecciones de dependencia de servicios
-            services.AddScoped<IGenericService<Producto>, ProductoService>();
-            services.AddScoped<IGenericService<Cliente>, ClienteService>();
-
+            services.AddScoped<IGenericService<ProductoResponseDTO,ProductoCreateDTO,ProductoUpdateDTO>, ProductoService>();
+            services.AddScoped<IGenericService<ClienteResponseDTO, ClienteCreateDTO, ClienteUpdateDTO>, ClienteService>();
 
 
             //inyecciones de dependencia de repositorios

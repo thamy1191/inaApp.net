@@ -1,65 +1,72 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
+using AutoMapper;
+using inaApp.Common.Exception;
 using inaApp.Common.Interface;
+using inaApp.DTOs.Cliente;
 using inaApp.Entities;
 
 namespace inaApp.Services
 {
-    public class ClienteService : IGenericService<Cliente>
+    public class ClienteService : IGenericService<ClienteResponseDTO, ClienteCreateDTO, ClienteUpdateDTO>
     {
         private readonly IGenericRepository<Cliente> _clienteRepo;
+        private readonly IMapper _mapper;
 
-        public ClienteService(IGenericRepository<Cliente> clienteRepo)
+        public ClienteService(IGenericRepository<Cliente> clienteRepo, IMapper mapper)
         {
             _clienteRepo = clienteRepo;
+            _mapper = mapper;
         }
 
-        public Task<Producto> ActualizarAsync(Producto entity)
+        public async Task<List<ClienteResponseDTO>> ObtenerTodosAsync()
         {
-            throw new NotImplementedException();
+            var lista = await _clienteRepo.ObtenerTodosAsync();
+            var listaDTOs = _mapper.Map<List<ClienteResponseDTO>>(lista);
+            return listaDTOs;
         }
 
-        public Task<Cliente> ActualizarAsync(Cliente entity)
+        public async Task<ClienteResponseDTO> ObtenerPorIdAsync(int id)
         {
-            throw new NotImplementedException();
+            var cliente = await _clienteRepo.ObtenerPorIdAsync(id);
+            if (cliente is null)
+                throw new NotFoundException($"El cliente con id {id} no existe");
+            var clienteResponse = _mapper.Map<ClienteResponseDTO>(cliente);
+            return clienteResponse;
         }
 
-        public Task<Producto> CrearAsync(Producto entity)
+        public async Task<ClienteResponseDTO> CrearAsync(ClienteCreateDTO entity)
         {
-            throw new NotImplementedException();
+            // número de identificación duplicado
+            var clientes = await _clienteRepo.ObtenerTodosAsync();
+            if (clientes.Any(c => c.NumeroIdentificacion.ToLower() == entity.NumeroIdentificacion.ToLower()))
+                throw new DuplicateNameException($"El número de identificación {entity.NumeroIdentificacion} ya existe");
+
+            Cliente cliente = _mapper.Map<Cliente>(entity);
+            cliente.Estado = true;
+            cliente = await _clienteRepo.CrearAsync(cliente);
+            var clienteResponse = _mapper.Map<ClienteResponseDTO>(cliente);
+            return clienteResponse;
         }
 
-        public Task<Cliente> CrearAsync(Cliente entity)
+        public async Task<ClienteResponseDTO> ActualizarAsync(ClienteUpdateDTO entity)
         {
-            throw new NotImplementedException();
+            // número de identificación duplicado
+            var clientes = await _clienteRepo.ObtenerTodosAsync();
+            if (clientes.Any(c => c.NumeroIdentificacion.ToLower() == entity.NumeroIdentificacion.ToLower() && c.Id != entity.Id))
+                throw new DuplicateNameException($"El número de identificación {entity.NumeroIdentificacion} ya existe");
+
+            Cliente cliente = _mapper.Map<Cliente>(entity);
+            cliente = await _clienteRepo.ActualizarAsync(cliente);
+            var clienteResponse = _mapper.Map<ClienteResponseDTO>(cliente);
+            return clienteResponse;
         }
 
-        public Task<bool> EliminarAsync(int id)
+        public async Task<bool> EliminarAsync(int id)
         {
-            throw new NotImplementedException();
-        }
-
-        public Task<Producto> ObtenerPorIdAsync(int id)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task<List<Producto>> ObtenerTodosAsync()
-        {
-            throw new NotImplementedException();
-        }
-
-        Task<Cliente> IGenericService<Cliente>.ObtenerPorIdAsync(int id)
-        {
-            throw new NotImplementedException();
-        }
-
-        Task<List<Cliente>> IGenericService<Cliente>.ObtenerTodosAsync()
-        {
-            throw new NotImplementedException();
+            return await _clienteRepo.EliminarAsync(id);
         }
     }
 }

@@ -1,6 +1,6 @@
-﻿using inaApp.Common.Interface;
-using inaApp.Entities;
-using Microsoft.AspNetCore.Http;
+﻿using inaApp.Common.Exception;
+using inaApp.Common.Interface;
+using inaApp.DTOs.Cliente;
 using Microsoft.AspNetCore.Mvc;
 
 namespace inaApp.Api.Controllers
@@ -9,88 +9,105 @@ namespace inaApp.Api.Controllers
     [Route("api/[controller]")]
     public class ClienteController : Controller
     {
-        private readonly IGenericService<Cliente> _clienteService;
+        private readonly IGenericService<ClienteResponseDTO, ClienteCreateDTO, ClienteUpdateDTO> _clienteService;
 
-        // inyectar el servicio en el controlador
-        public ClienteController(IGenericService<Cliente> clienteServ)
+        public ClienteController(IGenericService<ClienteResponseDTO, ClienteCreateDTO, ClienteUpdateDTO> clienteService)
         {
-            _clienteService = clienteServ;
+            _clienteService = clienteService;
         }
 
-        [HttpGet("getAll")]
-        // GET: Clienteontroller
-        public ActionResult Index()
-        {
-            _clienteService.ObtenerTodosAsync();
-            return Ok();
-        }
-          [HttpGet("getById{id}")]
-        // GET: ClienteController/Details/5
-        public ActionResult Details(int id)
-        {
-            return View();
-        }
-
-        // GET: ClienteController/Create
-        public ActionResult Create()
-        {
-            return View();
-        }
-
-        // POST: ClienteController/Create
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Create(IFormCollection collection)
+        // GET: api/cliente
+        [HttpGet]
+        public async Task<ActionResult> IndexAsync()
         {
             try
             {
-                return RedirectToAction(nameof(Index));
+                var lista = await _clienteService.ObtenerTodosAsync();
+                if (lista.Count == 0)
+                    return NotFound("No hay clientes registrados");
+                return Ok(lista);
             }
-            catch
+            catch (Exception)
             {
-                return View();
+                return StatusCode(500, "Error de servidor");
             }
         }
 
-        // GET: ClienteController/Edit/5
-        public ActionResult Edit(int id)
-        {
-            return View();
-        }
-
-        // POST: ClienteController/Edit/5
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Edit(int id, IFormCollection collection)
+        // GET: api/cliente/getById/5
+        [HttpGet("getById/{id}")]
+        public async Task<ActionResult> GetByIdAsync(int id)
         {
             try
             {
-                return RedirectToAction(nameof(Index));
+                var cliente = await _clienteService.ObtenerPorIdAsync(id);
+                return Ok(cliente);
             }
-            catch
+            catch (NotFoundException ex)
             {
-                return View();
+                return NotFound(ex.Message);
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, "Error de servidor");
             }
         }
 
-        // GET: ClienteController/Delete/5
-        public ActionResult Delete(int id)
-        {
-            return View();
-        }
-
-        // POST: ClienteController/Delete/5
+        // POST: api/cliente
         [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Delete(int id, IFormCollection collection)
+        public async Task<ActionResult> Create([FromBody] ClienteCreateDTO clienteDTO)
         {
             try
             {
-                return RedirectToAction(nameof(Index));
+                if (!ModelState.IsValid)
+                    return BadRequest(ModelState);
+                var result = await _clienteService.CrearAsync(clienteDTO);
+                return Created("cliente creado", result);
             }
-            catch
+            catch (DuplicateNameException ex)
             {
-                return View();
+                return Conflict(ex.Message);
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, "Error de servidor");
+            }
+        }
+
+        // PUT: api/cliente
+        [HttpPut]
+        public async Task<ActionResult> EditAsync([FromBody] ClienteUpdateDTO clienteDTO)
+        {
+            try
+            {
+                if (!ModelState.IsValid)
+                    return BadRequest(ModelState);
+                var result = await _clienteService.ActualizarAsync(clienteDTO);
+                return Ok("Cliente modificado");
+            }
+            catch (DuplicateNameException ex)
+            {
+                return Conflict(ex.Message);
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, "Error de servidor");
+            }
+        }
+
+        // DELETE: api/cliente/5
+        [HttpDelete("{id}")]
+        public async Task<ActionResult> DeleteAsync(int id)
+        {
+            try
+            {
+                if (id <= 0)
+                    return BadRequest("Error al eliminar, id incorrecto");
+                var result = await _clienteService.EliminarAsync(id);
+                return result ? Ok("Cliente eliminado") : BadRequest("Error al eliminar el cliente");
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, "Error de servidor");
             }
         }
     }

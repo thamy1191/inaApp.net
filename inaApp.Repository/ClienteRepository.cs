@@ -1,35 +1,97 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using inaApp.Common.Interface;
+using inaApp.Data;
 using inaApp.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace inaApp.Repository
 {
     public class ClienteRepository : IGenericRepository<Cliente>
     {
-        public  Task<Cliente> ActualizarAsync(Cliente cliente)
+        private readonly ApplicationDbContext _context;
+
+        public ClienteRepository(ApplicationDbContext context)
         {
-            throw new NotImplementedException();
+            _context = context;
         }
-        public Task<Cliente> CrearAsync(Cliente cliente)
+
+        public async Task<List<Cliente>> ObtenerTodosAsync()
         {
-            throw new NotImplementedException();
+            try
+            {
+                return await _context.Cliente
+                    .AsNoTracking()
+                    .Where(x => x.Estado == true)
+                    .ToListAsync();
+            }
+            catch (Exception ex)
+            {
+                throw ex;
+            }
         }
-        public  Task<bool> EliminarAsync(int id)
+
+        public async Task<Cliente> ObtenerPorIdAsync(int id)
         {
-            throw new NotImplementedException();
+            try
+            {
+                return await _context.Cliente.AsNoTracking().Where(x => x.Id == id && x.Estado == true)
+                    .SingleOrDefaultAsync();
+            }
+            catch (Exception ex)
+            {
+                throw ex;
+            }
         }
-        public Task<Cliente> ObtenerPorIdAsync(int id)
+
+        public async Task<Cliente> CrearAsync(Cliente entity)
         {
-            throw new NotImplementedException();
+            try
+            {
+                _context.Cliente.Add(entity);
+                await _context.SaveChangesAsync();
+                return entity;
+            }
+            catch (Exception ex)
+            {
+                throw ex;
+            }
         }
-        public Task<List<Cliente>> ObtenerTodosAsync()
+
+        public async Task<Cliente> ActualizarAsync(Cliente entity)
         {
-            var clientes = new List<Cliente>();
-            return Task.FromResult(clientes);
+            try
+            {
+                _context.Cliente.Update(entity);
+                await _context.SaveChangesAsync();
+                return entity;
+            }
+            catch (Exception ex)
+            {
+                throw ex;
+            }
+        }
+
+        public async Task<bool> EliminarAsync(int id)
+        {
+            try
+            {
+                var cliente = await ObtenerPorIdAsync(id);
+                if (cliente == null)
+                {
+                    return false;
+                }
+                cliente.Estado = false;
+                _context.Cliente.Update(cliente);
+                await _context.SaveChangesAsync();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                throw ex;
+            }
         }
     }
 }

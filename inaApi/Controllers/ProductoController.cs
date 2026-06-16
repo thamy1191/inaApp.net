@@ -1,7 +1,11 @@
-﻿using System.Threading.Tasks;
+﻿using System.Linq.Expressions;
+using System.Threading.Tasks;
+using inaApp.Common.Exception;
 using inaApp.Common.Interface;
+using inaApp.DTOs.Producto;
 using inaApp.Entities;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
 namespace inaApp.Api.Controllers
@@ -10,14 +14,14 @@ namespace inaApp.Api.Controllers
     [Route("api/[controller]")]
 
     public class ProductoController : Controller
-         
-       
+
+
     {
-        private readonly IGenericService <Producto> _productoService;
+        private readonly IGenericService<ProductoResponseDTO,ProductoCreateDTO,ProductoUpdateDTO> _productoService;
 
         //inyectar el servicio en el controlador 
 
-        public ProductoController(IGenericService<Producto> productoServ)
+        public ProductoController(IGenericService<ProductoResponseDTO, ProductoCreateDTO, ProductoUpdateDTO> productoServ)
         {
             _productoService = productoServ;
 
@@ -50,7 +54,7 @@ namespace inaApp.Api.Controllers
                 return StatusCode(500, " error servidor ");
 
             }
-          
+
         }
 
         // GET: api/producto/getById/5
@@ -60,81 +64,106 @@ namespace inaApp.Api.Controllers
             try
 
             {
-                if (id <= 0)
-
-                    return BadRequest("Id incorrecto");
-
-               
                 var producto = await _productoService.ObtenerPorIdAsync(id);
 
-                if (producto == null)
-
-                    return NotFound("No se encontró el producto");
-
-                
                 return Ok(producto);
             }
 
-            catch (Exception ex)
-
-
+            catch (NotFoundException ex)
             {
-                return StatusCode(500, "error servidor");
+
+                return NotFound(ex.Message);
             }
+
+
+            catch (Exception ex)
+            {
+
+                return StatusCode(500, "Error de servidor");
+            }
+
+
         }
 
 
         // GET: ProductoController/Create
         [HttpPost]
-        public async Task<ActionResult> Create([FromBody] Producto producto)
+        public async Task<ActionResult> Create([FromBody] ProductoCreateDTO productoDTO)
         {
             try
             {
-                var result = await _productoService.CrearAsync(producto);
+               // producto.Estado = true;
+                if (!ModelState.IsValid)      
+                    return BadRequest(ModelState);
 
-                return Created ("producto creado ",result);
+                var result = await _productoService.CrearAsync(productoDTO);
+
+                return Created("producto creado ", result);
             }
-            catch (Exception ex)
+            catch (InvalidPriceException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            catch (DuplicateNameException ex)
             {
 
+                return Conflict(ex.Message);
+            }
+
+            catch (InvalidStockException ex)
+            {
+
+                return BadRequest(ex.Message);
+            }
+            catch(Exception)
+            {
                 return StatusCode(500, " error servidor ");
             }
 
-
+           
         }
 
-   
-
+      
 
 
         // PUT: api/producto/5
-        [HttpPut("{id}")]
-        public async Task<ActionResult> UpdateAsync(int id, [FromBody] Producto producto)
+        [HttpPut]
+        public async Task<ActionResult> EditAsync( [FromBody] ProductoUpdateDTO productoDTO)
         {
             try
             {
-                if (id <= 0)
 
-               return BadRequest("Id incorrecto");
+                //producto.Estado = true;
 
-                var productoExiste = await _productoService.ObtenerPorIdAsync(id);
+                if (!ModelState.IsValid)
+                    return BadRequest(ModelState);
 
-                if (productoExiste == null)
+                var result = await _productoService.ActualizarAsync(productoDTO);
 
-                    return NotFound("No se encontro el producto");
-
-                producto.Id = id;
-                var result = await _productoService.ActualizarAsync(producto);
-                return Ok(result);
+                return Ok(" producto modificado ");
+                
             }
 
-
-            catch (Exception ex)
-
-
+            catch (InvalidPriceException ex)
             {
-                return StatusCode(500, ex.Message);
+                return BadRequest(ex.Message);
             }
+            catch (DuplicateNameException ex)
+            {
+
+                return Conflict(ex.Message);
+            }
+
+            catch (InvalidStockException ex)
+            {
+
+                return BadRequest(ex.Message);
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, " error servidor ");
+            }
+
         }
 
 
@@ -163,3 +192,5 @@ namespace inaApp.Api.Controllers
         }
     }
 }
+
+   

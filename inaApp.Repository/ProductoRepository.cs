@@ -25,18 +25,11 @@ namespace inaApp.Repository
         {
             try
             {
-                var producto = _context.Producto.Local
-                            .FirstOrDefault(x => x.Id == entity.Id);
-
-                if (producto != null)
-                   _context.Entry(producto).State = EntityState.Detached;
-
-                    _context.Entry(entity).State = EntityState.Modified;
-                 await _context.SaveChangesAsync();
-
+                      _context.Producto.Update(entity);
+                    await _context.SaveChangesAsync();  
                     return entity;
 
-              
+                
             }
             catch (Exception ex)
             {
@@ -88,11 +81,9 @@ namespace inaApp.Repository
         {
             try
             {
-                var entity = await _context.Producto
-                    .Where(x => x.Id == id && x.Estado == true)
-                    .SingleOrDefaultAsync();
+                return await _context.Producto.Where(x => x.Id == id && x.Estado == true).SingleOrDefaultAsync();
 
-                return entity; 
+                 
             }
             catch (Exception ex)
             {
