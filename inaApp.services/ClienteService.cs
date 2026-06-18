@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using AutoMapper;
 using inaApp.Common.Exception;
 using inaApp.Common.Interface;
+using inaApp.Common.Response;
 using inaApp.DTOs.Cliente;
 using inaApp.Entities;
 
@@ -21,23 +22,37 @@ namespace inaApp.Services
             _mapper = mapper;
         }
 
-        public async Task<List<ClienteResponseDTO>> ObtenerTodosAsync()
+        public async Task<Response<List<ClienteResponseDTO>>> ObtenerTodosAsync()
         {
             var lista = await _clienteRepo.ObtenerTodosAsync();
             var listaDTOs = _mapper.Map<List<ClienteResponseDTO>>(lista);
-            return listaDTOs;
+
+            return new Response<List<ClienteResponseDTO>>
+            {
+                Data = listaDTOs,
+                Message = "Clientes obtenidos exitosamente",
+                Success = true,
+            };
         }
 
-        public async Task<ClienteResponseDTO> ObtenerPorIdAsync(int id)
+        public async Task<Response<ClienteResponseDTO>> ObtenerPorIdAsync(int id)
         {
             var cliente = await _clienteRepo.ObtenerPorIdAsync(id);
+
             if (cliente is null)
                 throw new NotFoundException($"El cliente con id {id} no existe");
+
             var clienteResponse = _mapper.Map<ClienteResponseDTO>(cliente);
-            return clienteResponse;
+
+            return new Response<ClienteResponseDTO>
+            {
+                Data = clienteResponse,
+                Message = "Cliente obtenido exitosamente",
+                Success = true,
+            };
         }
 
-        public async Task<ClienteResponseDTO> CrearAsync(ClienteCreateDTO entity)
+        public async Task<Response<ClienteResponseDTO>> CrearAsync(ClienteCreateDTO entity)
         {
             // número de identificación duplicado
             var clientes = await _clienteRepo.ObtenerTodosAsync();
@@ -47,11 +62,18 @@ namespace inaApp.Services
             Cliente cliente = _mapper.Map<Cliente>(entity);
             cliente.Estado = true;
             cliente = await _clienteRepo.CrearAsync(cliente);
+
             var clienteResponse = _mapper.Map<ClienteResponseDTO>(cliente);
-            return clienteResponse;
+
+            return new Response<ClienteResponseDTO>
+            {
+                Data = clienteResponse,
+                Message = "Cliente creado exitosamente",
+                Success = true,
+            };
         }
 
-        public async Task<ClienteResponseDTO> ActualizarAsync(ClienteUpdateDTO entity)
+        public async Task<Response<ClienteResponseDTO>> ActualizarAsync(ClienteUpdateDTO entity)
         {
             // número de identificación duplicado
             var clientes = await _clienteRepo.ObtenerTodosAsync();
@@ -60,13 +82,27 @@ namespace inaApp.Services
 
             Cliente cliente = _mapper.Map<Cliente>(entity);
             cliente = await _clienteRepo.ActualizarAsync(cliente);
+
             var clienteResponse = _mapper.Map<ClienteResponseDTO>(cliente);
-            return clienteResponse;
+
+            return new Response<ClienteResponseDTO>
+            {
+                Data = clienteResponse,
+                Message = "Cliente actualizado exitosamente",
+                Success = true,
+            };
         }
 
-        public async Task<bool> EliminarAsync(int id)
+        public async Task<Response<bool>> EliminarAsync(int id)
         {
-            return await _clienteRepo.EliminarAsync(id);
+            var eliminado = await _clienteRepo.EliminarAsync(id);
+
+            return new Response<bool>
+            {
+                Data = eliminado,
+                Message = "Cliente eliminado exitosamente",
+                Success = eliminado,
+            };
         }
     }
 }

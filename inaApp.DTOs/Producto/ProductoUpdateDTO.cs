@@ -10,7 +10,9 @@ namespace inaApp.DTOs.Producto
 {
     public class ProductoUpdateDTO
     {
-        
+      
+
+
         [Required(ErrorMessage = "El ID es obligatorio")]
         public int Id { get; set; }
 
@@ -30,6 +32,7 @@ namespace inaApp.DTOs.Producto
         [StringLength(500, ErrorMessage = "La descripcion no se puede superar  los 500 caracteres")]
         public string? Descripcion { get; set; }
 
-      
+        public int CategoriaProductoId { get; set; }
+
     }
 }

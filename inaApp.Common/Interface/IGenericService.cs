@@ -3,19 +3,20 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using inaApp.Common.Response;
 
 
 namespace inaApp.Common.Interface
 {
-   public interface IGenericService <TRespose , TCreate , TUpdate>
+   public interface IGenericService <TResponse , TCreate , TUpdate>
     {
 
-      
-        Task<List<TRespose>> ObtenerTodosAsync();
-        Task<TRespose> ObtenerPorIdAsync(int id);
-        Task<TRespose> CrearAsync(TCreate entity);
-        Task<TRespose> ActualizarAsync(TUpdate entity);
-        Task<bool> EliminarAsync(int id);
+
+        Task<Response<List<TResponse>>> ObtenerTodosAsync();
+        Task<Response<TResponse>> ObtenerPorIdAsync(int id);
+        Task<Response<TResponse>> CrearAsync(TCreate entity);
+        Task<Response<TResponse>> ActualizarAsync(TUpdate entity);
+        Task<Response<bool>> EliminarAsync(int id);
 
 
     }

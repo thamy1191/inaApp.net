@@ -13,8 +13,9 @@ namespace inaApp.DTOs.Producto
         public string? Nombre { get; set; }  
         public decimal Precio { get; set; } 
         public int Stock { get; set; }  
-        public string? Description { get; set; }
+        public string? Descripcion { get; set; }
 
-
+        public int CategoriaProductoId { get; set; }
+        public string? CategoriaProductoNombre { get; set; }
     }
 }

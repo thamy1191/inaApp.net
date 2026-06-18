@@ -17,7 +17,7 @@ namespace inaApp.Api.Controllers
 
 
     {
-        private readonly IGenericService<ProductoResponseDTO,ProductoCreateDTO,ProductoUpdateDTO> _productoService;
+        private readonly IGenericService<ProductoResponseDTO, ProductoCreateDTO, ProductoUpdateDTO> _productoService;
 
         //inyectar el servicio en el controlador 
 
@@ -33,32 +33,23 @@ namespace inaApp.Api.Controllers
         {
             try
             {
-
-                var lista = await _productoService.ObtenerTodosAsync();
-
-
-
-                if (lista.Count == 0)
-                {
-
-                    return NotFound("nohay datos ");
-
-                }
-
-                return Ok(lista);
-
+                var res = await _productoService.ObtenerTodosAsync();
+                return Ok(res);
             }
-            catch (Exception ex)
+
+            catch (NotFoundException ex)
             {
-
-                return StatusCode(500, " error servidor ");
-
+                return NotFound(ex.Message);
             }
 
+            catch (Exception)
+            {
+                return StatusCode(500, "Error servidor. Contacte con el administrador");
+            }
         }
 
-        // GET: api/producto/getById/5
-        [HttpGet("getById/{id}")]
+        // GET: api/producto/{id}
+        [HttpGet("{id}")]
         public async Task<ActionResult> GetByIdAsync(int id)
         {
             try
@@ -74,6 +65,7 @@ namespace inaApp.Api.Controllers
 
                 return NotFound(ex.Message);
             }
+            
 
 
             catch (Exception ex)
@@ -92,48 +84,49 @@ namespace inaApp.Api.Controllers
         {
             try
             {
-               // producto.Estado = true;
-                if (!ModelState.IsValid)      
+                // producto.Estado = true;
+                if (!ModelState.IsValid)
                     return BadRequest(ModelState);
-
                 var result = await _productoService.CrearAsync(productoDTO);
-
                 return Created("producto creado ", result);
             }
             catch (InvalidPriceException ex)
             {
                 return BadRequest(ex.Message);
             }
-            catch (DuplicateNameException ex)
-            {
-
-                return Conflict(ex.Message);
-            }
-
             catch (InvalidStockException ex)
             {
-
                 return BadRequest(ex.Message);
             }
-            catch(Exception)
+            catch (DuplicateNameException ex)
+            {
+                return Conflict(ex.Message);
+            }
+            catch (NotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
+            catch (ArgumentException ex)       
+            {
+                return BadRequest(ex.Message);
+            }
+            catch (Exception)
             {
                 return StatusCode(500, " error servidor ");
             }
-
-           
         }
 
-      
 
 
-        // PUT: api/producto/5
-        [HttpPut]
-        public async Task<ActionResult> EditAsync( [FromBody] ProductoUpdateDTO productoDTO)
+
+        // PUT: api/producto/{id}
+        [HttpPut("{id}")]
+        public async Task<ActionResult> EditAsync(int id, [FromBody] ProductoUpdateDTO productoDTO)
         {
             try
             {
-
-                //producto.Estado = true;
+                if (id != productoDTO.Id)
+                    return BadRequest("El ID del cuerpo no coincide con el ID de la URL.");
 
                 if (!ModelState.IsValid)
                     return BadRequest(ModelState);
@@ -141,7 +134,7 @@ namespace inaApp.Api.Controllers
                 var result = await _productoService.ActualizarAsync(productoDTO);
 
                 return Ok(" producto modificado ");
-                
+
             }
 
             catch (InvalidPriceException ex)
@@ -159,9 +152,10 @@ namespace inaApp.Api.Controllers
 
                 return BadRequest(ex.Message);
             }
-            catch (Exception)
+            
+            catch (Exception ex)
             {
-                return StatusCode(500, " error servidor ");
+                return StatusCode(500, ex.Message + " | " + ex.InnerException?.Message);
             }
 
         }
@@ -180,7 +174,7 @@ namespace inaApp.Api.Controllers
 
                 var result = await _productoService.EliminarAsync(id);
 
-                return result ? Ok("producto eliminado") : BadRequest("Error al eliminar el producto ");
+                return result.Data ? Ok("producto eliminado") : BadRequest("Error al eliminar el producto ");
 
 
             }
@@ -192,5 +186,3 @@ namespace inaApp.Api.Controllers
         }
     }
 }
-
-   

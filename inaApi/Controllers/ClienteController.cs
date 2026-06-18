@@ -2,7 +2,6 @@
 using inaApp.Common.Interface;
 using inaApp.DTOs.Cliente;
 using Microsoft.AspNetCore.Mvc;
-
 namespace inaApp.Api.Controllers
 {
     [ApiController]
@@ -10,12 +9,10 @@ namespace inaApp.Api.Controllers
     public class ClienteController : Controller
     {
         private readonly IGenericService<ClienteResponseDTO, ClienteCreateDTO, ClienteUpdateDTO> _clienteService;
-
         public ClienteController(IGenericService<ClienteResponseDTO, ClienteCreateDTO, ClienteUpdateDTO> clienteService)
         {
             _clienteService = clienteService;
         }
-
         // GET: api/cliente
         [HttpGet]
         public async Task<ActionResult> IndexAsync()
@@ -23,7 +20,7 @@ namespace inaApp.Api.Controllers
             try
             {
                 var lista = await _clienteService.ObtenerTodosAsync();
-                if (lista.Count == 0)
+                if (lista.Data.Count == 0)
                     return NotFound("No hay clientes registrados");
                 return Ok(lista);
             }
@@ -32,9 +29,8 @@ namespace inaApp.Api.Controllers
                 return StatusCode(500, "Error de servidor");
             }
         }
-
-        // GET: api/cliente/getById/5
-        [HttpGet("getById/{id}")]
+        // GET: api/cliente/{id}
+        [HttpGet("{id}")]
         public async Task<ActionResult> GetByIdAsync(int id)
         {
             try
@@ -51,7 +47,6 @@ namespace inaApp.Api.Controllers
                 return StatusCode(500, "Error de servidor");
             }
         }
-
         // POST: api/cliente
         [HttpPost]
         public async Task<ActionResult> Create([FromBody] ClienteCreateDTO clienteDTO)
@@ -72,13 +67,15 @@ namespace inaApp.Api.Controllers
                 return StatusCode(500, "Error de servidor");
             }
         }
-
-        // PUT: api/cliente
-        [HttpPut]
-        public async Task<ActionResult> EditAsync([FromBody] ClienteUpdateDTO clienteDTO)
+        // PUT: api/cliente/{id}
+        [HttpPut("{id}")]
+        public async Task<ActionResult> EditAsync(int id, [FromBody] ClienteUpdateDTO clienteDTO)
         {
             try
             {
+                if (id != clienteDTO.Id)
+                    return BadRequest("El ID del cuerpo no coincide con el ID de la URL.");
+
                 if (!ModelState.IsValid)
                     return BadRequest(ModelState);
                 var result = await _clienteService.ActualizarAsync(clienteDTO);
@@ -93,8 +90,7 @@ namespace inaApp.Api.Controllers
                 return StatusCode(500, "Error de servidor");
             }
         }
-
-        // DELETE: api/cliente/5
+        // DELETE: api/cliente/{id}
         [HttpDelete("{id}")]
         public async Task<ActionResult> DeleteAsync(int id)
         {
@@ -103,7 +99,7 @@ namespace inaApp.Api.Controllers
                 if (id <= 0)
                     return BadRequest("Error al eliminar, id incorrecto");
                 var result = await _clienteService.EliminarAsync(id);
-                return result ? Ok("Cliente eliminado") : BadRequest("Error al eliminar el cliente");
+                return result.Data ? Ok("Cliente eliminado") : BadRequest("Error al eliminar el cliente");
             }
             catch (Exception)
             {
