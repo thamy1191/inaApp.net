@@ -1,0 +1,40 @@
+﻿using AutoMapper;
+using inaApp.DTOs.CategoriaProducto;
+using inaApp.DTOs.Producto;
+using InaApp.ProyectoINAApp.Models.Categoria;
+using InaApp.ProyectoINAApp.Models.Producto;
+
+
+namespace InaApp.ProyectoINAApp.Mapping
+{
+    public class WebMappingProfile : Profile
+    {
+
+        public WebMappingProfile() 
+        {
+
+            //DTO A VIEWMODEL
+            CreateMap<ProductoResponseDTO , ProductoIndexViewModel>();
+            CreateMap<ProductoResponseDTO, ProductoEditViewModel>();
+
+            CreateMap<CategoriaProductoResponseDTO, CategoriaIndexViewModel>();
+        
+
+            //VIEWMODEL A DTO
+            CreateMap<ProductoIndexViewModel , ProductoResponseDTO>();
+            CreateMap<ProductoCreateViewModel, ProductoCreateDTO>();
+            CreateMap<ProductoEditViewModel, ProductoUpdateDTO>();
+
+
+            CreateMap<CategoriaCreateViewModel, CategoriaProductoCreateDTO>();
+            CreateMap<CategoriaEditViewModel, CategoriaProductoUpdateDTO>();
+            CreateMap<CategoriaProductoResponseDTO, CategoriaEditViewModel>();
+
+
+
+
+           
+
+        }
+    }
+}

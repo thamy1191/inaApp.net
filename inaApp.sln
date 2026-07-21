@@ -17,6 +17,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "inaApp.Data", "Data\inaApp.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "inaApp.DTOs", "inaApp.DTOs\inaApp.DTOs.csproj", "{401196A0-D810-45AF-AAD7-6ED3F575FDA1}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InaApp.ProyectoINAApp", "InaApp.ProyectoINAApp\InaApp.ProyectoINAApp.csproj", "{8B4BFAAF-10D3-41DE-9287-A10778706718}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -51,6 +53,10 @@ Global
 		{401196A0-D810-45AF-AAD7-6ED3F575FDA1}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{401196A0-D810-45AF-AAD7-6ED3F575FDA1}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{401196A0-D810-45AF-AAD7-6ED3F575FDA1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8B4BFAAF-10D3-41DE-9287-A10778706718}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8B4BFAAF-10D3-41DE-9287-A10778706718}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8B4BFAAF-10D3-41DE-9287-A10778706718}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8B4BFAAF-10D3-41DE-9287-A10778706718}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

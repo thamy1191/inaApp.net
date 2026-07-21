@@ -1,0 +1,33 @@
+﻿@using InaApp.ProyectoINAApp.Models.Categoria
+@model CategoriaIndexViewModel
+@{
+    ViewData["title"] = "Detalle de Categoría";
+}
+<div class="container mt-4">
+    <h2>Detalle de Categoría</h2>
+    <div class="card">
+        <div class="card-header bg-info text-white">
+            Información de la categoría
+        </div>
+        <div class="card-body">
+            <p><strong>Id:</strong> @Model.Id</p>
+            <p><strong>Nombre:</strong> @Model.Nombre</p>
+            <p><strong>Descripción:</strong> @Model.Descripcion</p>
+            <p>
+                <strong>Estado:</strong>
+                @if (Model.Estado)
+                {
+                    <span class="badge bg-success">Activo</span>
+                }
+                else
+                {
+                    <span class="badge bg-secondary">Inactivo</span>
+                }
+            </p>
+            <p><strong>Fecha Creación:</strong> @Model.FechaCreacion.ToString("dd/MM/yyyy")</p>
+        </div>
+    </div>
+    <a asp-action="Index" class="btn btn-secondary mt-3">
+        Volver al listado
+    </a>
+</div>

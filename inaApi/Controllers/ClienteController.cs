@@ -21,13 +21,24 @@ namespace inaApp.Api.Controllers
             {
                 var lista = await _clienteService.ObtenerTodosAsync();
                 if (lista.Data.Count == 0)
+
+
+
                     return NotFound("No hay clientes registrados");
+
                 return Ok(lista);
             }
+
+
             catch (Exception)
+
+
             {
+               
+              
                 return StatusCode(500, "Error de servidor");
             }
+
         }
         // GET: api/cliente/{id}
         [HttpGet("{id}")]
@@ -38,12 +49,22 @@ namespace inaApp.Api.Controllers
                 var cliente = await _clienteService.ObtenerPorIdAsync(id);
                 return Ok(cliente);
             }
+
+
             catch (NotFoundException ex)
             {
+
+
                 return NotFound(ex.Message);
+
+
             }
             catch (Exception)
+
+
             {
+               
+                
                 return StatusCode(500, "Error de servidor");
             }
         }
@@ -54,18 +75,34 @@ namespace inaApp.Api.Controllers
             try
             {
                 if (!ModelState.IsValid)
+
                     return BadRequest(ModelState);
+
+
                 var result = await _clienteService.CrearAsync(clienteDTO);
+
                 return Created("cliente creado", result);
+
             }
             catch (DuplicateNameException ex)
+
+
+            
             {
+             
+                
                 return Conflict(ex.Message);
             }
+
+
             catch (Exception)
             {
+              
+                
                 return StatusCode(500, "Error de servidor");
             }
+
+
         }
         // PUT: api/cliente/{id}
         [HttpPut("{id}")]
@@ -78,15 +115,25 @@ namespace inaApp.Api.Controllers
 
                 if (!ModelState.IsValid)
                     return BadRequest(ModelState);
+
+
                 var result = await _clienteService.ActualizarAsync(clienteDTO);
                 return Ok("Cliente modificado");
+
+
             }
             catch (DuplicateNameException ex)
             {
+
+
                 return Conflict(ex.Message);
             }
+
+
             catch (Exception)
             {
+
+
                 return StatusCode(500, "Error de servidor");
             }
         }
@@ -98,11 +145,18 @@ namespace inaApp.Api.Controllers
             {
                 if (id <= 0)
                     return BadRequest("Error al eliminar, id incorrecto");
+
+
                 var result = await _clienteService.EliminarAsync(id);
+
+
                 return result.Data ? Ok("Cliente eliminado") : BadRequest("Error al eliminar el cliente");
             }
             catch (Exception)
+
             {
+             
+                
                 return StatusCode(500, "Error de servidor");
             }
         }

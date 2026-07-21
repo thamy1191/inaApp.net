@@ -1,0 +1,24 @@
+﻿@using InaApp.ProyectoINAApp.Models.Producto
+@model ProductoIndexViewModel
+@{
+    ViewData["title"] = "Detalle de Producto";
+}
+<div class="container mt-4">
+    <h2>Detalle de Producto</h2>
+    <div class="card">
+        <div class="card-header bg-info text-white">
+            Información del producto
+        </div>
+        <div class="card-body">
+            <p><strong>Id:</strong> @Model.Id</p>
+            <p><strong>Nombre:</strong> @Model.Nombre</p>
+            <p><strong>Descripción:</strong> @Model.Descripcion</p>
+            <p><strong>Precio:</strong> ₡@Model.Precio.ToString("N2")</p>
+            <p><strong>Stock:</strong> @Model.Stock</p>
+            <p><strong>Categoría:</strong> @Model.Nombre</p>
+        </div>
+    </div>
+    <a asp-action="Index" class="btn btn-secondary mt-3">
+        Volver al listado
+    </a>
+</div>

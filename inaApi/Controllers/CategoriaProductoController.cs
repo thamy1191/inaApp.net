@@ -13,8 +13,13 @@ namespace inaApp.Api.Controllers
         private readonly IGenericService<CategoriaProductoResponseDTO, CategoriaProductoCreateDTO, CategoriaProductoUpdateDTO> _service;
 
         public CategoriaProductoController(
+
+
+            
             IGenericService<CategoriaProductoResponseDTO, CategoriaProductoCreateDTO, CategoriaProductoUpdateDTO> service)
         {
+
+
             _service = service;
         }
 
@@ -25,12 +30,18 @@ namespace inaApp.Api.Controllers
             try
             {
                 var response = await _service.ObtenerTodosAsync();
+
+
                 return Ok(response);
+
+
             }
             catch (NotFoundException ex)
             {
+                
                 return NotFound(new Response<bool> { Success = false, Message = ex.Message });
             }
+
             catch (Exception ex)
             {
                 return StatusCode(500, new Response<bool> { Success = false, Message = ex.Message });
@@ -45,14 +56,23 @@ namespace inaApp.Api.Controllers
             {
                 var response = await _service.ObtenerPorIdAsync(id);
                 return Ok(response);
+
             }
+
             catch (NotFoundException ex)
             {
+
+
                 return NotFound(new Response<bool> { Success = false, Message = ex.Message });
             }
+
+
             catch (Exception ex)
+
             {
+
                 return StatusCode(500, new Response<bool> { Success = false, Message = ex.Message });
+
             }
         }
 
@@ -64,15 +84,24 @@ namespace inaApp.Api.Controllers
             {
                 var response = await _service.CrearAsync(dto);
                 return Ok(response);
+
             }
+
             catch (DuplicateNameException ex)
             {
+
+
                 return Conflict(new Response<bool> { Success = false, Message = ex.Message });
             }
+
+
             catch (Exception ex)
             {
+
                 return StatusCode(500, new Response<bool> { Success = false, Message = ex.Message });
             }
+
+
         }
 
         // PUT: api/CategoriaProducto/{id}
@@ -86,17 +115,32 @@ namespace inaApp.Api.Controllers
 
                 var response = await _service.ActualizarAsync(dto);
                 return Ok(response);
+
+
             }
             catch (NotFoundException ex)
             {
+
+
                 return NotFound(new Response<bool> { Success = false, Message = ex.Message });
             }
+
+
             catch (DuplicateNameException ex)
+
+
             {
+            
+                
                 return Conflict(new Response<bool> { Success = false, Message = ex.Message });
             }
+
+
             catch (Exception ex)
             {
+
+
+                
                 return StatusCode(500, new Response<bool> { Success = false, Message = ex.Message });
             }
         }
@@ -109,13 +153,25 @@ namespace inaApp.Api.Controllers
             {
                 var response = await _service.EliminarAsync(id);
                 return Ok(response);
+
+
             }
+
             catch (NotFoundException ex)
             {
+
+
                 return NotFound(new Response<bool> { Success = false, Message = ex.Message });
             }
+
+
             catch (Exception ex)
+
+
+            
             {
+            
+                
                 return StatusCode(500, new Response<bool> { Success = false, Message = ex.Message });
             }
         }
