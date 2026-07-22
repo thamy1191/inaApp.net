@@ -1,0 +1,57 @@
+﻿@using InaApp.ProyectoINAApp.Models.Cliente
+@using static inaApp.Common.Enums.Enumeradores
+@model ClienteEditViewModel
+@{
+    ViewData["title"] = "Modificar Cliente";
+}
+<div class="container mt-4">
+    <h2>Modificar Cliente</h2>
+    <form asp-action="Edit" method="post">
+        <input asp-for="Id" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        <div class="mb-3">
+            <label asp-for="TipoIdentificacion" class="form-label"></label>
+            <select asp-for="TipoIdentificacion" asp-items="Html.GetEnumSelectList<TipoIdentificacion>()" class="form-control"></select>
+            <span asp-validation-for="TipoIdentificacion" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="NumeroIdentificacion" class="form-label"></label>
+            <input asp-for="NumeroIdentificacion" class="form-control" />
+            <span asp-validation-for="NumeroIdentificacion" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Nombre" class="form-label"></label>
+            <input asp-for="Nombre" class="form-control" />
+            <span asp-validation-for="Nombre" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="PrimerApellido1" class="form-label"></label>
+            <input asp-for="PrimerApellido1" class="form-control" />
+            <span asp-validation-for="PrimerApellido1" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="SegundoApellido" class="form-label"></label>
+            <input asp-for="SegundoApellido" class="form-control" />
+            <span asp-validation-for="SegundoApellido" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="CorreoElectronico" class="form-label"></label>
+            <input asp-for="CorreoElectronico" class="form-control" />
+            <span asp-validation-for="CorreoElectronico" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Telefono" class="form-label"></label>
+            <input asp-for="Telefono" class="form-control" />
+            <span asp-validation-for="Telefono" class="text-danger"></span>
+        </div>
+        <div class="mb-3 form-check">
+            <input asp-for="Estado" class="form-check-input" />
+            <label asp-for="Estado" class="form-check-label"></label>
+        </div>
+        <button type="submit" class="btn btn-success">Guardar cambios</button>
+        <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

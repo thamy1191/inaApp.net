@@ -1,0 +1,31 @@
+﻿@using InaApp.ProyectoINAApp.Models.Cliente
+@model ClienteIndexViewModel
+@{
+    ViewData["title"] = "Detalle de Cliente";
+}
+<div class="container mt-4">
+    <h2>Detalle de Cliente</h2>
+    <div class="card">
+        <div class="card-header bg-info text-white">Informacion del cliente</div>
+        <div class="card-body">
+            <p><strong>Id:</strong> @Model.Id</p>
+            <p><strong>Tipo Identificación:</strong> @Model.TipoIdentificacion</p>
+            <p><strong>Número Identificación:</strong> @Model.NumeroIdentificacion</p>
+            <p><strong>Nombre completo:</strong> @Model.Nombre @Model.PrimerApellido1 @Model.SegundoApellido</p>
+            <p><strong>Correo:</strong> @Model.CorreoElectronico</p>
+            <p><strong>Teléfono:</strong> @Model.Telefono</p>
+            <p>
+                <strong>Estado:</strong>
+                @if (Model.Estado)
+                {
+                    <span class="badge bg-success">Activo</span>
+                }
+                else
+                {
+                    <span class="badge bg-secondary">Inactivo</span>
+                }
+            </p>
+        </div>
+    </div>
+    <a asp-action="Index" class="btn btn-secondary mt-3">Volver al listado</a>
+</div>

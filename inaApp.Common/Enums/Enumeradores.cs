@@ -21,7 +21,7 @@ namespace inaApp.Common.Enums
         public enum TipoVenta
         {
             contado=1,
-                creadito=2,
+            creadito=2,
          }
 
         public enum TipoPago

@@ -1,0 +1,72 @@
+﻿@using InaApp.ProyectoINAApp.Models.Cliente
+@model List<ClienteIndexViewModel>
+@{
+    ViewData["title"] = "Clientes";
+}
+<div class="container mt-4">
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Listado de Clientes</h2>
+        <a asp-action="Create" class="btn btn-primary">
+            Crear Cliente
+        </a>
+    </div>
+    <table class="table table-bordered table-striped table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Id</th>
+                <th>Tipo Identificacion</th>
+                <th>Número Identificación</th>
+                <th>Nombre completo</th>
+                <th>Correo</th>
+                <th>Teléfono</th>
+                <th>Estado</th>
+                <th class="text-center">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                foreach (var cliente in Model)
+                {
+                    <tr>
+                        <td>@cliente.Id</td>
+                        <td>@cliente.TipoIdentificacion</td>
+                        <td>@cliente.NumeroIdentificacion</td>
+                        <td>@cliente.Nombre @cliente.PrimerApellido1 @cliente.SegundoApellido</td>
+                        <td>@cliente.CorreoElectronico</td>
+                        <td>@cliente.Telefono</td>
+                        <td>
+                            @if (cliente.Estado)
+                            {
+                                <span class="badge bg-success">Activo</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Inactivo</span>
+                            }
+                        </td>
+                        <td class="text-center">
+                            <a asp-action="Details" asp-route-id="@cliente.Id" class="btn btn-info btn-sm">Detalles</a>
+                            <a asp-action="Edit" asp-route-id="@cliente.Id" class="btn btn-warning btn-sm">Modificar</a>
+                            <a asp-action="Delete" asp-route-id="@cliente.Id" class="btn btn-danger btn-sm">Eliminar</a>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="8" class="text-center">No existen clientes registrados.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

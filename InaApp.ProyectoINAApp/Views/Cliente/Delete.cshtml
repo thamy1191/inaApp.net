@@ -1,0 +1,24 @@
+﻿@using InaApp.ProyectoINAApp.Models.Cliente
+@model ClienteIndexViewModel
+@{
+    ViewData["title"] = "Eliminar Cliente";
+}
+<div class="container mt-4">
+    <h2>Eliminar Cliente</h2>
+    <div class="alert alert-warning mt-3">
+        <strong>Advertencia:</strong> ¿Está seguro que desea eliminar el siguiente cliente?
+    </div>
+    <div class="card">
+        <div class="card-header bg-danger text-white">Confirmación de eliminación</div>
+        <div class="card-body">
+            <p><strong>Id:</strong> @Model.Id</p>
+            <p><strong>Nombre completo:</strong> @Model.Nombre @Model.PrimerApellido1 @Model.SegundoApellido</p>
+            <p><strong>Número Identificación:</strong> @Model.NumeroIdentificacion</p>
+        </div>
+    </div>
+    <form asp-action="Delete" method="post" class="mt-3">
+        <input type="hidden" name="id" value="@Model.Id" />
+        <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+        <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+    </form>
+</div>
