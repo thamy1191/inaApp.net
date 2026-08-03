@@ -32,6 +32,21 @@
         </select>
         <span asp-validation-for="CategoriaProductoId" class="text-danger"></span>
     </div>
+    <div class="mb-3">
+        <label asp-for="TipoImpuesto" class="form-label"></label>
+        <select asp-for="TipoImpuesto" asp-items="Html.GetEnumSelectList<inaApp.Common.Enums.Enumeradores.TipoImpuesto>()" class="form-control"></select>
+        <span asp-validation-for="TipoImpuesto" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="PorcentajeImpuesto" class="form-label"></label>
+        <input asp-for="PorcentajeImpuesto" class="form-control" />
+        <span asp-validation-for="PorcentajeImpuesto" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="DescuentoMaximo" class="form-label"></label>
+        <input asp-for="DescuentoMaximo" class="form-control" />
+        <span asp-validation-for="DescuentoMaximo" class="text-danger"></span>
+    </div>
     <button type="submit" class="btn btn-success">
         Guardar
     </button>

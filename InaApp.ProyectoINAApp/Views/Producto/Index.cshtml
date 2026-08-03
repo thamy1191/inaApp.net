@@ -1,14 +1,7 @@
 ﻿@using InaApp.ProyectoINAApp.Models.Producto
-@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
-@model  List<ProductoIndexViewModel>
-
-
+@model List<ProductoIndexViewModel>
 @{
-
     ViewData["title"] = "Productos";
-
 }
 <div class="container mt-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
@@ -25,6 +18,9 @@
                 <th>Descripción</th>
                 <th>Precio</th>
                 <th>Stock</th>
+                <th>Impuesto</th>
+                <th>% Impuesto</th>
+                <th>Desc. Máximo</th>
                 <th class="text-center">Acciones</th>
             </tr>
         </thead>
@@ -39,6 +35,9 @@
                         <td>@producto.Descripcion</td>
                         <td>₡@producto.Precio.ToString("N2")</td>
                         <td>@producto.Stock</td>
+                        <td>@producto.TipoImpuesto</td>
+                        <td>@producto.PorcentajeImpuesto%</td>
+                        <td>@producto.DescuentoMaximo%</td>
                         <td class="text-center">
                             <a asp-action="Details"
                                asp-route-id="@producto.Id"
@@ -62,7 +61,7 @@
             else
             {
                 <tr>
-                    <td colspan="6" class="text-center">
+                    <td colspan="9" class="text-center">
                         No existen productos registrados.
                     </td>
                 </tr>
@@ -70,6 +69,3 @@
         </tbody>
     </table>
 </div>
-
-
-

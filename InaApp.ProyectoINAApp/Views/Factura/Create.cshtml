@@ -1,0 +1,485 @@
+﻿@model InaApp.ProyectoINAApp.Models.Factura.FacturaCreateViewModel
+
+@{
+    ViewData["Title"] = "Crear Factura";
+}
+
+<h1>Crear Factura</h1>
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<form asp-action="Create" method="post" id="facturaForm">
+    <div class="card mb-4">
+        <div class="card-header"><strong>Encabezado</strong></div>
+        <div class="card-body row">
+            <div class="col-md-6">
+                <label class="form-label">Cliente</label>
+                <div class="input-group">
+                    <input type="text" id="clienteSeleccionadoTexto" class="form-control" placeholder="Ningún cliente seleccionado" readonly />
+                    <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalClientes">
+                        Buscar cliente
+                    </button>
+                </div>
+                <input type="hidden" asp-for="ClienteId" id="clienteIdInput" />
+                <span asp-validation-for="ClienteId" class="text-danger"></span>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Fecha</label>
+                <input type="text" class="form-control" value="@DateTime.Now.ToString("dd/MM/yyyy")" disabled />
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header"><strong>Agregar producto</strong></div>
+        <div class="card-body row align-items-end">
+            <div class="col-md-4">
+                <label class="form-label">Producto</label>
+                <div class="input-group">
+                    <input type="text" id="productoSeleccionadoTexto" class="form-control" placeholder="Ningún producto seleccionado" readonly />
+                    <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalProductos">
+                        Buscar producto
+                    </button>
+                </div>
+                <input type="hidden" id="productoIdInput" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Cantidad</label>
+                <input type="number" id="cantidadInput" class="form-control" min="1" value="1" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Descuento %</label>
+                <input type="number" id="descuentoLineaInput" class="form-control" min="0" step="0.01" value="0" />
+                <small id="descuentoMaxTexto" class="text-muted"></small>
+            </div>
+            <div class="col-md-2">
+                <button type="button" id="btnAgregar" class="btn btn-primary">Agregar</button>
+            </div>
+        </div>
+        <div id="errorLinea" class="alert alert-danger m-3 d-none"></div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header"><strong>Detalle de la factura</strong></div>
+        <div class="card-body">
+            <table class="table table-striped" id="tablaDetalle">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Cantidad</th>
+                        <th>Precio</th>
+                        <th>Subtotal</th>
+                        <th>% Desc.</th>
+                        <th>Descuento</th>
+                        <th>% Imp.</th>
+                        <th>Impuesto</th>
+                        <th>Total</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaDetalleBody">
+                    <tr id="filaVacia">
+                        <td colspan="10" class="text-center text-muted">No hay productos agregados</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header"><strong>Resumen</strong></div>
+        <div class="card-body row">
+            <div class="col-md-3">
+                <label class="form-label">Subtotal</label>
+                <input type="text" id="resumenSubtotal" class="form-control" value="0.00" disabled />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Impuesto</label>
+                <input type="text" id="resumenImpuesto" class="form-control" value="0.00" disabled />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Descuento adicional</label>
+                <input type="number" step="0.01" min="0" asp-for="Descuento" id="descuentoInput" class="form-control" value="0" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Total</label>
+                <input type="text" id="resumenTotal" class="form-control" value="0.00" disabled />
+            </div>
+        </div>
+    </div>
+
+    <div id="detallesOcultos"></div>
+
+    <button type="submit" class="btn btn-success">Guardar factura</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+</form>
+
+<!-- Popup: Buscar Cliente -->
+<div class="modal fade" id="modalClientes" tabindex="-1" aria-labelledby="modalClientesLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalClientesLabel">Buscar Cliente</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Identificación</label>
+                        <input type="text" id="filtroIdentificacion" class="form-control" placeholder="Filtrar por identificación" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Nombre</label>
+                        <input type="text" id="filtroNombre" class="form-control" placeholder="Filtrar por nombre" />
+                    </div>
+                </div>
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Identificación</th>
+                            <th>Nombre</th>
+                            <th>Correo</th>
+                            <th>Teléfono</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaClientesBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Popup: Buscar Producto -->
+<div class="modal fade" id="modalProductos" tabindex="-1" aria-labelledby="modalProductosLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalProductosLabel">Buscar Producto</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Código</label>
+                        <input type="text" id="filtroCodigoProducto" class="form-control" placeholder="Filtrar por código" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Nombre</label>
+                        <input type="text" id="filtroNombreProducto" class="form-control" placeholder="Filtrar por nombre" />
+                    </div>
+                </div>
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Nombre</th>
+                            <th>Categoría</th>
+                            <th>Precio</th>
+                            <th>Impuesto</th>
+                            <th>Desc. Máx.</th>
+                            <th>Existencias</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaProductosBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let detalles = [];
+        let productoSeleccionado = null;
+
+        // ---------- Detalle de factura ----------
+        function formatoMoneda(valor) {
+            return valor.toLocaleString('es-CR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function mostrarError(msg) {
+            const div = document.getElementById('errorLinea');
+            div.textContent = msg;
+            div.classList.remove('d-none');
+        }
+
+        function ocultarError() {
+            document.getElementById('errorLinea').classList.add('d-none');
+        }
+
+        function renderTabla() {
+            const tbody = document.getElementById('tablaDetalleBody');
+            tbody.innerHTML = '';
+
+            if (detalles.length === 0) {
+                tbody.innerHTML = '<tr id="filaVacia"><td colspan="10" class="text-center text-muted">No hay productos agregados</td></tr>';
+            } else {
+                detalles.forEach((d, index) => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${d.nombre}</td>
+                        <td>${d.cantidad}</td>
+                        <td>${formatoMoneda(d.precio)}</td>
+                        <td>${formatoMoneda(d.subtotal)}</td>
+                        <td>${d.porcentajeDescuento}%</td>
+                        <td>${formatoMoneda(d.descuentoAplicado)}</td>
+                        <td>${d.porcentajeImpuesto}%</td>
+                        <td>${formatoMoneda(d.impuesto)}</td>
+                        <td>${formatoMoneda(d.total)}</td>
+                        <td><button type="button" class="btn btn-sm btn-danger" onclick="eliminarLinea(${index})">Eliminar</button></td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            renderInputsOcultos();
+            calcularTotales();
+        }
+
+        function renderInputsOcultos() {
+            const contenedor = document.getElementById('detallesOcultos');
+            contenedor.innerHTML = '';
+            detalles.forEach((d, index) => {
+                contenedor.innerHTML += `
+                    <input type="hidden" name="Detalles[${index}].ProductoId" value="${d.productoId}" />
+                    <input type="hidden" name="Detalles[${index}].Cantidad" value="${d.cantidad}" />
+                    <input type="hidden" name="Detalles[${index}].PorcentajeDescuento" value="${d.porcentajeDescuento}" />
+                `;
+            });
+        }
+
+        function calcularTotales() {
+            const subtotal = detalles.reduce((sum, d) => sum + d.subtotal, 0);
+            const impuesto = detalles.reduce((sum, d) => sum + d.impuesto, 0);
+            const descuento = parseFloat(document.getElementById('descuentoInput').value) || 0;
+            const total = subtotal + impuesto - descuento;
+
+            document.getElementById('resumenSubtotal').value = formatoMoneda(subtotal);
+            document.getElementById('resumenImpuesto').value = formatoMoneda(impuesto);
+            document.getElementById('resumenTotal').value = formatoMoneda(total);
+        }
+
+        document.getElementById('btnAgregar').addEventListener('click', function () {
+            ocultarError();
+
+            const cantidad = parseInt(document.getElementById('cantidadInput').value);
+            const porcentajeDescuento = parseFloat(document.getElementById('descuentoLineaInput').value) || 0;
+
+            if (!productoSeleccionado) {
+                mostrarError('Debe seleccionar un producto.');
+                return;
+            }
+            if (!cantidad || cantidad <= 0) {
+                mostrarError('La cantidad debe ser mayor a 0.');
+                return;
+            }
+            if (detalles.some(d => d.productoId === productoSeleccionado.id.toString())) {
+                mostrarError('Ese producto ya fue agregado. Elimínelo primero si desea cambiar la cantidad.');
+                return;
+            }
+            if (cantidad > productoSeleccionado.stock) {
+                mostrarError(`Stock insuficiente. Disponible: ${productoSeleccionado.stock}.`);
+                return;
+            }
+            if (porcentajeDescuento < 0) {
+                mostrarError('El descuento no puede ser negativo.');
+                return;
+            }
+            if (porcentajeDescuento > productoSeleccionado.descuentoMaximo) {
+                mostrarError(`El descuento máximo permitido para este producto es ${productoSeleccionado.descuentoMaximo}%.`);
+                return;
+            }
+
+            const precio = productoSeleccionado.precio;
+            const porcentajeImpuesto = productoSeleccionado.porcentajeImpuesto;
+            const subtotal = cantidad * precio;
+            const descuentoAplicado = subtotal * (porcentajeDescuento / 100);
+            const baseConDescuento = subtotal - descuentoAplicado;
+            const impuesto = baseConDescuento * (porcentajeImpuesto / 100);
+            const total = baseConDescuento + impuesto;
+
+            detalles.push({
+                productoId: productoSeleccionado.id.toString(),
+                nombre: productoSeleccionado.nombre,
+                cantidad: cantidad,
+                precio: precio,
+                porcentajeImpuesto: porcentajeImpuesto,
+                porcentajeDescuento: porcentajeDescuento,
+                descuentoAplicado: descuentoAplicado,
+                subtotal: subtotal,
+                impuesto: impuesto,
+                total: total
+            });
+
+            renderTabla();
+
+            productoSeleccionado = null;
+            document.getElementById('productoIdInput').value = '';
+            document.getElementById('productoSeleccionadoTexto').value = '';
+            document.getElementById('cantidadInput').value = 1;
+            document.getElementById('descuentoLineaInput').value = 0;
+            document.getElementById('descuentoMaxTexto').textContent = '';
+        });
+
+        function eliminarLinea(index) {
+            detalles.splice(index, 1);
+            renderTabla();
+        }
+
+        document.getElementById('descuentoInput').addEventListener('input', calcularTotales);
+
+        document.getElementById('facturaForm').addEventListener('submit', function (e) {
+            if (!document.getElementById('clienteIdInput').value) {
+                e.preventDefault();
+                mostrarError('Debe seleccionar un cliente antes de guardar.');
+                return;
+            }
+            if (detalles.length === 0) {
+                e.preventDefault();
+                mostrarError('Debe agregar al menos un producto antes de guardar.');
+            }
+        });
+
+        renderTabla();
+
+        // ---------- Popup: Buscar Cliente ----------
+        const clientes = @Html.Raw(Json.Serialize(ViewBag.ClientesCompletos));
+
+        function nombreCompletoCliente(c) {
+            return `${c.nombre ?? ''} ${c.primerApellido1 ?? ''} ${c.segundoApellido ?? ''}`.replace(/\s+/g, ' ').trim();
+        }
+
+        function renderTablaClientes(lista) {
+            const tbody = document.getElementById('tablaClientesBody');
+            tbody.innerHTML = '';
+
+            if (lista.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">No se encontraron clientes</td></tr>';
+                return;
+            }
+
+            lista.forEach(c => {
+                const nombre = nombreCompletoCliente(c);
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${c.numeroIdentificacion ?? ''}</td>
+                    <td>${nombre}</td>
+                    <td>${c.correoElectronico ?? ''}</td>
+                    <td>${c.telefono ?? ''}</td>
+                    <td><button type="button" class="btn btn-sm btn-primary btn-seleccionar-cliente" data-id="${c.id}" data-nombre="${nombre}">Seleccionar</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            tbody.querySelectorAll('.btn-seleccionar-cliente').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    document.getElementById('clienteIdInput').value = this.dataset.id;
+                    document.getElementById('clienteSeleccionadoTexto').value = this.dataset.nombre;
+
+                    const modalEl = document.getElementById('modalClientes');
+                    const modalInstancia = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+                    modalInstancia.hide();
+                });
+            });
+        }
+
+        function filtrarClientes() {
+            const idFiltro = document.getElementById('filtroIdentificacion').value.toLowerCase();
+            const nombreFiltro = document.getElementById('filtroNombre').value.toLowerCase();
+
+            const filtrados = clientes.filter(c => {
+                const ident = (c.numeroIdentificacion ?? '').toLowerCase();
+                const nombre = nombreCompletoCliente(c).toLowerCase();
+                return ident.includes(idFiltro) && nombre.includes(nombreFiltro);
+            });
+
+            renderTablaClientes(filtrados);
+        }
+
+        document.getElementById('filtroIdentificacion').addEventListener('input', filtrarClientes);
+        document.getElementById('filtroNombre').addEventListener('input', filtrarClientes);
+
+        document.getElementById('modalClientes').addEventListener('shown.bs.modal', function () {
+            document.getElementById('filtroIdentificacion').value = '';
+            document.getElementById('filtroNombre').value = '';
+            renderTablaClientes(clientes);
+        });
+
+        // ---------- Popup: Buscar Producto ----------
+        const productos = @Html.Raw(Json.Serialize(ViewBag.ProductosCompletos));
+
+        function renderTablaProductos(lista) {
+            const tbody = document.getElementById('tablaProductosBody');
+            tbody.innerHTML = '';
+
+            if (lista.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted">No se encontraron productos</td></tr>';
+                return;
+            }
+
+            lista.forEach(p => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${p.id}</td>
+                    <td>${p.nombre ?? ''}</td>
+                    <td>${p.categoriaProductoNombre ?? ''}</td>
+                    <td>${p.precio.toLocaleString('es-CR', { minimumFractionDigits: 2 })}</td>
+                    <td>${p.porcentajeImpuesto}%</td>
+                    <td>${p.descuentoMaximo}%</td>
+                    <td>${p.stock}</td>
+                    <td><button type="button" class="btn btn-sm btn-primary btn-seleccionar-producto"
+                            data-id="${p.id}" data-nombre="${p.nombre}" data-precio="${p.precio}"
+                            data-stock="${p.stock}" data-impuesto="${p.porcentajeImpuesto}"
+                            data-descuentomaximo="${p.descuentoMaximo}">Seleccionar</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            tbody.querySelectorAll('.btn-seleccionar-producto').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    productoSeleccionado = {
+                        id: this.dataset.id,
+                        nombre: this.dataset.nombre,
+                        precio: parseFloat(this.dataset.precio),
+                        stock: parseInt(this.dataset.stock),
+                        porcentajeImpuesto: parseFloat(this.dataset.impuesto),
+                        descuentoMaximo: parseFloat(this.dataset.descuentomaximo)
+                    };
+                    document.getElementById('productoIdInput').value = productoSeleccionado.id;
+                    document.getElementById('productoSeleccionadoTexto').value = `${productoSeleccionado.nombre} (Stock: ${productoSeleccionado.stock})`;
+                    document.getElementById('descuentoMaxTexto').textContent = `Máximo permitido: ${productoSeleccionado.descuentoMaximo}%`;
+
+                    const modalEl = document.getElementById('modalProductos');
+                    const modalInstancia = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+                    modalInstancia.hide();
+                });
+            });
+        }
+
+        function filtrarProductos() {
+            const codigoFiltro = document.getElementById('filtroCodigoProducto').value.toLowerCase();
+            const nombreFiltro = document.getElementById('filtroNombreProducto').value.toLowerCase();
+
+            const filtrados = productos.filter(p => {
+                const codigo = p.id.toString();
+                const nombre = (p.nombre ?? '').toLowerCase();
+                return codigo.includes(codigoFiltro) && nombre.includes(nombreFiltro);
+            });
+
+            renderTablaProductos(filtrados);
+        }
+
+        document.getElementById('filtroCodigoProducto').addEventListener('input', filtrarProductos);
+        document.getElementById('filtroNombreProducto').addEventListener('input', filtrarProductos);
+
+        document.getElementById('modalProductos').addEventListener('shown.bs.modal', function () {
+            document.getElementById('filtroCodigoProducto').value = '';
+            document.getElementById('filtroNombreProducto').value = '';
+            renderTablaProductos(productos);
+        });
+    </script>
+}

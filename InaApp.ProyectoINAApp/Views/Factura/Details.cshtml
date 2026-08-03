@@ -1,0 +1,31 @@
+﻿<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Producto</th>
+            <th>Cantidad</th>
+            <th>Precio</th>
+            <th>Subtotal</th>
+            <th>% Desc.</th>
+            <th>Descuento</th>
+            <th>% Imp.</th>
+            <th>Impuesto</th>
+            <th>Total</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var linea in Model.Detalles)
+        {
+            <tr>
+                <td>@linea.ProductoNombre</td>
+                <td>@linea.Cantidad</td>
+                <td>@linea.PrecioUnitario.ToString("C2")</td>
+                <td>@linea.Subtotal.ToString("C2")</td>
+                <td>@linea.PorcentajeDescuento%</td>
+                <td>@linea.DescuentoAplicado.ToString("C2")</td>
+                <td>@linea.PorcentajeImpuesto%</td>
+                <td>@linea.Impuesto.ToString("C2")</td>
+                <td>@linea.Total.ToString("C2")</td>
+            </tr>
+        }
+    </tbody>
+</table>

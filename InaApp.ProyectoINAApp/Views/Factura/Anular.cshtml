@@ -1,0 +1,69 @@
+﻿@model InaApp.ProyectoINAApp.Models.Factura.FacturaDetailsViewModel
+
+@{
+    ViewData["Title"] = "Anular Factura";
+}
+
+<h1>Anular Factura</h1>
+
+<div class="alert alert-warning">
+    ¿Está seguro de que desea anular esta factura? Esta acción no se puede deshacer.
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <strong>Información general</strong>
+    </div>
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-3">Número de factura</dt>
+            <dd class="col-sm-9">@Model.NumeroFactura</dd>
+
+            <dt class="col-sm-3">Fecha</dt>
+            <dd class="col-sm-9">@Model.Fecha.ToString("dd/MM/yyyy")</dd>
+
+            <dt class="col-sm-3">Cliente</dt>
+            <dd class="col-sm-9">@Model.ClienteNombre</dd>
+        </dl>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <strong>Detalle de productos</strong>
+    </div>
+    <div class="card-body">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th>Cantidad</th>
+                    <th>Precio</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var linea in Model.Detalles)
+                {
+                    <tr>
+                        <td>@linea.ProductoNombre</td>
+                        <td>@linea.Cantidad</td>
+                        <td>@linea.PrecioUnitario.ToString("C2")</td>
+                        <td>@linea.Total.ToString("C2")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Total final</dt>
+    <dd class="col-sm-9"><strong>@Model.Total.ToString("C2")</strong></dd>
+</dl>
+
+<form asp-action="Anular" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Confirmar anulación</button>
+    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-secondary">Cancelar</a>
+</form>

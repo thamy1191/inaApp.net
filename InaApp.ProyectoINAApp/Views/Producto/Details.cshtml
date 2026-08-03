@@ -16,6 +16,9 @@
             <p><strong>Precio:</strong> ₡@Model.Precio.ToString("N2")</p>
             <p><strong>Stock:</strong> @Model.Stock</p>
             <p><strong>Categoría:</strong> @Model.Nombre</p>
+            <p><strong>Tipo de impuesto:</strong> @Model.TipoImpuesto</p>
+            <p><strong>Porcentaje de impuesto:</strong> @Model.PorcentajeImpuesto%</p>
+            <p><strong>Descuento máximo permitido:</strong> @Model.DescuentoMaximo%</p>
         </div>
     </div>
     <a asp-action="Index" class="btn btn-secondary mt-3">

@@ -1,0 +1,91 @@
+﻿@model List<InaApp.ProyectoINAApp.Models.Factura.FacturaIndexViewModel>
+@{
+    ViewData["Title"] = "Facturas";
+}
+<h1>Facturas</h1>
+<p>
+    <a asp-action="Create" class="btn btn-primary">Crear nueva factura</a>
+</p>
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert alert-success">@TempData["Mensaje"]</div>
+}
+@if (TempData["error"] != null)
+{
+    <div class="alert alert-danger">@TempData["error"]</div>
+}
+@if (ViewBag.Message != null)
+{
+    <div class="alert alert-warning">@ViewBag.Message</div>
+}
+@if (Model != null && Model.Any())
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Número</th>
+                <th>Tipo</th>
+                <th>Fecha</th>
+                <th>Cliente</th>
+                <th>Subtotal</th>
+                <th>Impuesto</th>
+                <th>Descuento</th>
+                <th>Total</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var factura in Model)
+            {
+                <tr>
+                    <td>@factura.NumeroFactura</td>
+                    <td>
+                        @if (factura.TipoDocumento == inaApp.Common.Enums.Enumeradores.TipoDocumento.FacturaElectronica)
+                        {
+                            <span class="badge bg-primary">Factura</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-info text-dark">Nota de Crédito</span>
+                        }
+                    </td>
+                    <td>@factura.Fecha.ToString("dd/MM/yyyy")</td>
+                    <td>@factura.ClienteNombre</td>
+                    <td>@factura.Subtotal.ToString("C2")</td>
+                    <td>@factura.Impuesto.ToString("C2")</td>
+                    <td>@factura.Descuento.ToString("C2")</td>
+                    <td>@factura.Total.ToString("C2")</td>
+                    <td>
+                        @if (factura.Estado)
+                        {
+                            <span class="badge bg-success">Activa</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Anulada</span>
+                        }
+                    </td>
+                    <td>
+                        <a asp-action="Details" asp-route-id="@factura.Id" class="btn btn-sm btn-info">Ver</a>
+                        @if (factura.Estado)
+                        {
+                            @if (factura.TipoDocumento == inaApp.Common.Enums.Enumeradores.TipoDocumento.FacturaElectronica)
+                            {
+                                <a asp-action="NotaCredito" asp-route-id="@factura.Id" class="btn btn-sm btn-warning">Nota de Crédito</a>
+                            }
+                            else
+                            {
+                                <a asp-action="Anular" asp-route-id="@factura.Id" class="btn btn-sm btn-outline-danger">Anular</a>
+                            }
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p>No hay facturas registradas.</p>
+}

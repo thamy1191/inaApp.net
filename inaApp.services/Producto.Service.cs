@@ -12,12 +12,12 @@ namespace inaApp.Services
     public class ProductoService : IGenericService<ProductoResponseDTO, ProductoCreateDTO, ProductoUpdateDTO>
     {
         private readonly IGenericRepository<Producto> _productoRepo;
-        private readonly CategoriaProductoRepository _categoriaRepo;  
+        private readonly CategoriaProductoRepository _categoriaRepo;
         private readonly IMapper _mapper;
 
         public ProductoService(
             IGenericRepository<Producto> productoRepo,
-            CategoriaProductoRepository categoriaRepo,              
+            CategoriaProductoRepository categoriaRepo,
             IMapper mapper)
         {
             _productoRepo = productoRepo;
@@ -79,6 +79,14 @@ namespace inaApp.Services
             if (!categoria.Estado)
                 throw new ArgumentException($"La categoría con id {entity.CategoriaProductoId} está inactiva.");
 
+            // Regla nueva: porcentaje de impuesto válido (0-100)
+            if (entity.PorcentajeImpuesto < 0 || entity.PorcentajeImpuesto > 100)
+                throw new ArgumentException("El porcentaje de impuesto debe estar entre 0 y 100.");
+
+            // Regla nueva: descuento máximo permitido válido (0-100)
+            if (entity.DescuentoMaximo < 0 || entity.DescuentoMaximo > 100)
+                throw new ArgumentException("El descuento máximo permitido debe estar entre 0 y 100.");
+
             var producto = _mapper.Map<Producto>(entity);
             producto = await _productoRepo.CrearAsync(producto);
 
@@ -118,8 +126,13 @@ namespace inaApp.Services
             if (categoria is null)
                 throw new NotFoundException($"La categoría con id {entity.CategoriaProductoId} no existe.");
 
+            // Regla nueva: porcentaje de impuesto válido (0-100)
+            if (entity.PorcentajeImpuesto < 0 || entity.PorcentajeImpuesto > 100)
+                throw new ArgumentException("El porcentaje de impuesto debe estar entre 0 y 100.");
 
-
+            // Regla nueva: descuento máximo permitido válido (0-100)
+            if (entity.DescuentoMaximo < 0 || entity.DescuentoMaximo > 100)
+                throw new ArgumentException("El descuento máximo permitido debe estar entre 0 y 100.");
 
             _mapper.Map(entity, existe);
             await _productoRepo.ActualizarAsync(existe);

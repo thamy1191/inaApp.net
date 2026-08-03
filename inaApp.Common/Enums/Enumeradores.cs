@@ -35,5 +35,20 @@ namespace inaApp.Common.Enums
 
         }
 
+        public enum TipoImpuesto
+        {
+            Exento,
+            IVA1,   
+            IVA2,   
+            IVA4,   
+            IVA13   
+        }
+
+        public enum TipoDocumento
+        {
+            FacturaElectronica,
+            NotaCreditoElectronica
+        }
+
     }
 }

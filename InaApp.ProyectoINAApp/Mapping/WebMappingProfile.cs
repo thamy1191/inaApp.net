@@ -5,6 +5,8 @@ using inaApp.DTOs.Producto;
 using InaApp.ProyectoINAApp.Models.Categoria;
 using InaApp.ProyectoINAApp.Models.Cliente;
 using InaApp.ProyectoINAApp.Models.Producto;
+using inaApp.DTOs.Facturas;
+using InaApp.ProyectoINAApp.Models.Factura;
 
 
 namespace InaApp.ProyectoINAApp.Mapping
@@ -39,7 +41,14 @@ namespace InaApp.ProyectoINAApp.Mapping
             CreateMap<ClienteCreateViewModel, ClienteCreateDTO>();
             CreateMap<ClienteEditViewModel, ClienteUpdateDTO>();
 
-          
+            CreateMap<FacturaDetalleResponseDTO, FacturaLineaViewModel>();
+
+            CreateMap<FacturaListDTO, FacturaIndexViewModel>();
+            CreateMap<FacturaResponseDTO, FacturaDetailsViewModel>();
+
+            CreateMap<FacturaDetalleResponseDTO, FacturaLineaViewModel>()
+           .ForMember(dest => dest.Total, opt => opt.MapFrom(src => src.TotalLinea));
+
 
 
         }

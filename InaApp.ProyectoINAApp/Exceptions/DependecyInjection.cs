@@ -8,6 +8,8 @@ using inaApp.Repository;
 using inaApp.Services;
 using InaApp.ProyectoINAApp.Mapping;
 using Microsoft.EntityFrameworkCore;
+using inaApp.DTOs.Facturas;
+
 
 
 namespace InaApp.ProyectoINAApp.Extencions
@@ -32,12 +34,16 @@ namespace InaApp.ProyectoINAApp.Extencions
             services.AddScoped<IGenericService<ProductoResponseDTO, ProductoCreateDTO, ProductoUpdateDTO>, ProductoService>();
             services.AddScoped<IGenericService<ClienteResponseDTO, ClienteCreateDTO, ClienteUpdateDTO>, ClienteService>();
             services.AddScoped<IGenericService<CategoriaProductoResponseDTO, CategoriaProductoCreateDTO, CategoriaProductoUpdateDTO>, CategoriaProductoService>();
+            services.AddScoped<IFacturaService, FacturaService>();
 
             // inyecciones de dependencia de repositorios
             services.AddScoped<IGenericRepository<Producto>, ProductoRepository>();
             services.AddScoped<IGenericRepository<Cliente>, ClienteRepository>();
             services.AddScoped<IGenericRepository<CategoriaProducto>, CategoriaProductoRepository>();
             services.AddScoped<CategoriaProductoRepository>();
+            services.AddScoped<IFacturaRepository, FacturaRepository>();
+
+
 
             return services;
         }

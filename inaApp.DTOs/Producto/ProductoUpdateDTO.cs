@@ -5,14 +5,12 @@ using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using inaApp.Common.Enums;
 
 namespace inaApp.DTOs.Producto
 {
     public class ProductoUpdateDTO
     {
-      
-
-
         [Required(ErrorMessage = "El ID es obligatorio")]
         public int Id { get; set; }
 
@@ -21,7 +19,6 @@ namespace inaApp.DTOs.Producto
         public string Nombre { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "El precio es obligatorio")]
-        
         [Range(0.01, double.MaxValue, ErrorMessage = "El precio debe ser mayor a cero.")]
         public decimal Precio { get; set; }
 
@@ -34,5 +31,14 @@ namespace inaApp.DTOs.Producto
 
         public int CategoriaProductoId { get; set; }
 
+        // ---- Campos nuevos: impuesto y descuento máximo ----
+        [Required(ErrorMessage = "El tipo de impuesto es obligatorio.")]
+        public Enumeradores.TipoImpuesto TipoImpuesto { get; set; }
+
+        [Range(0, 100, ErrorMessage = "El porcentaje de impuesto debe estar entre 0 y 100.")]
+        public decimal PorcentajeImpuesto { get; set; }
+
+        [Range(0, 100, ErrorMessage = "El descuento máximo debe estar entre 0 y 100.")]
+        public decimal DescuentoMaximo { get; set; }
     }
 }
